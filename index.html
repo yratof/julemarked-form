@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Designernes Julemarked KUBEN — Vendor Registration</title>
+<title>Makermarked — Vendor Registration</title>
 <style>
   :root {
     --teal: #2a7d7d;
@@ -168,8 +168,8 @@
     <div class="logo">
       <svg viewBox="0 0 24 24"><path d="M12 2L4 7v10l8 5 8-5V7l-8-5zm0 2.2L18 8v8l-6 3.8L6 16V8l6-3.8z"/></svg>
     </div>
-    <h1>Designernes Julemarked KUBEN</h1>
-    <p>Are you interested in exhibiting at our next market?<br>Fill in your details below.</p>
+    <h1>Makermarked</h1>
+    <p>Are you interested in exhibiting at our next maker market?<br>Fill in your details below.</p>
   </header>
 
   <form id="vendorForm" novalidate>
@@ -214,7 +214,7 @@
     <div class="field">
       <label for="location">Where are you located? <span class="req">*</span></label>
       <input type="text" id="location" name="location" required placeholder="Town, County (e.g. Arendal, Agder)">
-      <div class="hint">The market focuses on makers from Agder, but all of Norway is welcome.</div>
+      <div class="hint">We focus on local makers but welcome participants from anywhere.</div>
       <div class="error-msg">Please tell us where you're based.</div>
     </div>
 
@@ -258,7 +258,7 @@
 
     <div class="field">
       <label for="heard">How did you hear about the market?</label>
-      <input type="text" id="heard" name="heard" placeholder="Instagram, friend, KUBEN website, etc.">
+      <input type="text" id="heard" name="heard" placeholder="Instagram, friend, word of mouth, etc.">
     </div>
 
     <button type="submit" class="submit-btn" id="submitBtn">Submit registration</button>
@@ -267,8 +267,7 @@
   <div class="status" id="statusMsg"></div>
 
   <footer>
-    <p>Designernes Julemarked KUBEN · Arendal, Agder</p>
-    <p><a href="https://kubenarendal.no">kubenarendal.no</a></p>
+    <p>Makermarked · a <a href="https://øyemotøye.no">øyemotøye</a> production</p>
   </footer>
 </div>
 
@@ -334,7 +333,7 @@ form.addEventListener('submit', async (e) => {
   } catch (err) {
     submitBtn.textContent = 'Submit registration';
     statusMsg.className = 'status error';
-    statusMsg.innerHTML = '✗ Something went wrong. Please try again, or email us directly at designernesjulemarked@kuben@gmail.com';
+    statusMsg.innerHTML = '✗ Something went wrong. Please try again, or email us directly at hei@øyemotøye.no';
     console.error('Form submission error:', err);
   } finally {
     submitBtn.disabled = false;

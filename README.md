@@ -1,6 +1,6 @@
-# Designernes Julemarked KUBEN — Vendor Registration
+# Makermarked — Vendor Registration
 
-Simple registration form for makers interested in exhibiting at the Designernes Julemarked KUBEN in Arendal, Agder.
+Simple registration form for makers interested in exhibiting at Makermarked, a recurring maker market produced by øyemotøye.
 
 ## What's here
 
