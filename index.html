@@ -366,10 +366,12 @@
 
         if (!res.ok) throw new Error('HTTP ' + res.status);
 
+        // Success: hide the form, show thank-you
+        form.style.display = 'none';
         statusMsg.className = 'status status--ok';
         statusMsg.textContent = 'Takk! Vi har mottatt søknaden din og vil ta kontakt med deg snart.';
-        form.reset();
       } catch (err) {
+        // Error: keep form visible so they can retry
         statusMsg.className = 'status status--err';
         statusMsg.textContent = 'Noe gikk galt. Prøv igjen, eller send en e-post til hei@øyemotøye.no';
       } finally {
