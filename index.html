@@ -34,6 +34,24 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      position: relative;
+    }
+
+    /* Right-side photo panel — desktop only */
+    @media (min-width: 1024px) {
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: 38%;
+        height: 100vh;
+        background: url("hero-right.webp") center / cover no-repeat;
+        z-index: -1;
+        /* soft fade into the sea-foam background on the left edge */
+        -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 22%);
+        mask-image: linear-gradient(to right, transparent 0%, #000 22%);
+      }
     }
 
     a {
@@ -81,6 +99,15 @@
       padding: 0 var(--pad) clamp(3rem, 8vw, 6rem);
       max-width: 960px;
       width: 100%;
+    }
+
+    @media (min-width: 1024px) {
+      .hero, .form-wrap {
+        max-width: calc(62% - var(--pad));
+      }
+      .topbar {
+        max-width: calc(62% - var(--pad));
+      }
     }
 
     .field { margin-bottom: clamp(1.5rem, 3vw, 2.25rem); }

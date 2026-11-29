@@ -1,88 +1,97 @@
 /**
- * Google Apps Script — Vendor Registration Webhook
- * 
- * SETUP:
- * 1. Go to https://script.google.com
- * 2. Create a new project
- * 3. Paste this code
- * 4. Create a new Google Sheet (or use an existing one)
- * 5. In the sheet, click Extensions → Apps Script → find this script
- *    OR: In the script, change SPREADSHEET_ID below to your sheet's ID
- * 6. Click Deploy → New deployment → Web app
- *    - Execute as: Me
- *    - Who has access: Anyone
- * 7. Copy the Web App URL (it looks like https://script.google.com/macros/s/AKfycb.../exec)
- * 8. Paste that URL into the WEBHOOK_URL constant in index.html
- * 
- * The script appends each form submission as a new row in the "Submissions" sheet.
+ * Google Apps Script — Makermarked Vendor Registration Webhook
+ * BOUND script: Extensions > Apps Script in the spreadsheet.
+ * Appends form submissions as rows in the "Submissions" sheet.
+ * Handles both JSON and form-encoded POST bodies.
  */
 
-var SPREADSHEET_ID = 'YOUR_SPREADSHEET_ID_HERE';
-var SHEET_NAME = 'Submissions';
-
-// Columns in order (add new fields here AND in the HTML form)
 var COLUMNS = [
-  'Timestamp',
-  'Full name',
-  'Company / brand name',
-  'Email',
-  'Phone',
-  'Website',
-  'Instagram',
-  'Facebook',
-  'Location',
-  'Category',
-  'Stall size',
-  'About',
-  'Heard from'
+  'Timestamp', 'Full name', 'Company / brand name', 'Email',
+  'Phone', 'Website', 'Instagram', 'Facebook', 'Location',
+  'Category', 'Stall size', 'About', 'Heard from'
 ];
 
-function doPost(e) {
+function getSheet() {
+  var ss;
   try {
-    var data = JSON.parse(e.postData.contents);
-    var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-    var sheet = ss.getSheetByName(SHEET_NAME);
+    ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (!ss) throw new Error('no active spreadsheet');
+  } catch (e) {
+    ss = SpreadsheetApp.openById('1H7gj9TLxBG7kYGcknwx0aBiZjLUFXhdnUuFhkuvFquo');
+  }
+  var sheet = ss.getSheetByName('Submissions');
+  if (!sheet) sheet = ss.insertSheet('Submissions');
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(COLUMNS);
+    sheet.getRange(1, 1, 1, COLUMNS.length).setFontWeight('bold');
+  }
+  return sheet;
+}
 
-    // Create the sheet and headers if it doesn't exist yet
-    if (!sheet) {
-      sheet = ss.insertSheet(SHEET_NAME);
-      sheet.appendRow(COLUMNS);
-      sheet.getRange(1, 1, 1, COLUMNS.length).setFontWeight('bold');
-    }
+function parseBody(raw) {
+  // Try JSON first
+  try { return JSON.parse(raw); } catch (e) {}
+  // Fallback: form-encoded
+  var params = {};
+  var pairs = raw.split('&');
+  for (var i = 0; i < pairs.length; i++) {
+    var idx = pairs[i].indexOf('=');
+    var key = idx > -1 ? decodeURIComponent(pairs[i].substring(0, idx)) : decodeURIComponent(pairs[i]);
+    var val = idx > -1 ? decodeURIComponent(pairs[i].substring(idx + 1).replace(/\+/g, ' ')) : '';
+    params[key] = val;
+  }
+  return params;
+}
 
-    // Build the row
+// Map both naming conventions to the same keys
+function normField(d, jsonKey, formKey) {
+  return d[jsonKey] || d[formKey] || '';
+}
+
+function doPost(e) {
+  var sheet;
+  try {
+    var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    var d = parseBody(raw);
+    sheet = getSheet();
+
     var row = [
       new Date(),
-      data.name || '',
-      data.company || '',
-      data.email || '',
-      data.phone || '',
-      data.website || '',
-      data.instagram || '',
-      data.facebook || '',
-      data.location || '',
-      data.category || '',
-      data.stallSize || '',
-      data.about || '',
-      data.heard || ''
+      normField(d, 'name', 'full_name'),
+      d.company || '',
+      d.email || '',
+      d.phone || '',
+      d.website || '',
+      d.instagram || '',
+      d.facebook || '',
+      d.location || '',
+      d.category || '',
+      normField(d, 'stallSize', 'stall_size'),
+      d.about || '',
+      d.heard || ''
     ];
-
     sheet.appendRow(row);
-
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: 'ok' }))
-      .setMimeType(ContentService.MimeType.JSON);
-
+    return out({ status: 'ok' });
   } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
+    try {
+      var ss2 = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById('1H7gj9TLxBG7kYGcknwx0aBiZjLUFXhdnUuFhkuvFquo');
+      var dbg = ss2.getSheetByName('Debug') || ss2.insertSheet('Debug');
+      dbg.appendRow([new Date(), 'ERROR: ' + err.toString()]);
+    } catch (e2) {}
+    return out({ status: 'error', message: err.toString() });
   }
 }
 
-// Optional: GET handler for testing
 function doGet() {
-  return ContentService
-    .createTextOutput(JSON.stringify({ status: 'ok', message: 'Webhook is live. POST form data here.' }))
-    .setMimeType(ContentService.MimeType.JSON);
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById('1H7gj9TLxBG7kYGcknwx0aBiZjLUFXhdnUuFhkuvFquo');
+    var sheets = ss.getSheets().map(function(s) { return s.getName(); });
+    return out({ status: 'ok', spreadsheet: ss.getName(), sheets: sheets });
+  } catch (err) {
+    return out({ status: 'error', message: err.toString() });
+  }
+}
+
+function out(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
