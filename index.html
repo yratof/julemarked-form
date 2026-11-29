@@ -304,11 +304,25 @@ form.addEventListener('submit', async (e) => {
 
   if (!valid) return;
 
-  // Collect form data
-  const data = {};
+  // Collect form data, mapping to the names the Apps Script expects
+  const raw = {};
   for (const el of form.querySelectorAll('input, select, textarea')) {
-    data[el.name] = el.value;
+    raw[el.name] = el.value;
   }
+  const data = new URLSearchParams({
+    full_name: raw.name || '',
+    company: raw.company || '',
+    email: raw.email || '',
+    phone: raw.phone || '',
+    website: raw.website || '',
+    instagram: raw.instagram || '',
+    facebook: raw.facebook || '',
+    location: raw.location || '',
+    category: raw.category || '',
+    stall_size: raw.stallSize || '',
+    about: raw.about || '',
+    heard: raw.heard || ''
+  });
 
   // Show loading state
   submitBtn.disabled = true;
@@ -320,8 +334,7 @@ form.addEventListener('submit', async (e) => {
   try {
     const res = await fetch(WEBHOOK_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(data)
+      body: data.toString()
     });
 
     if (!res.ok) throw new Error('Server responded ' + res.status);
